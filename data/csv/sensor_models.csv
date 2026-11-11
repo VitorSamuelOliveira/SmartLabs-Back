@@ -1,0 +1,6 @@
+name,manufacturer,description
+DHT11,Aosong,Low-cost temperature and humidity
+SHT31,Sensirion,High-precision temperature and humidity
+TSL2561,AMS,Digital luminosity sensor
+VEML7700,Vishay,High dynamic range ambient light sensor
+AM312,Aosong,Miniature PIR presence sensor

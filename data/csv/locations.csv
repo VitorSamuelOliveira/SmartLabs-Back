@@ -1,0 +1,7 @@
+name,description,is_active
+Greenhouse 1,Vegetable growing - north section,true
+Warehouse A,Supplies storage,true
+Meeting Room,Administrative building - 2nd floor,true
+Industrial Kitchen,Meal production,true
+Reception,Main entrance,true
+Cold Storage,Cold room taken out of service for maintenance,false
