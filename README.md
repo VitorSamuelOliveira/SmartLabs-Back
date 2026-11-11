@@ -205,16 +205,3 @@ data/csv/               Sample data (loaded by import_csv)
 data/sql/               Sample data (MySQL scripts)
 media/users/            Uploaded profile photos
 ```
-
-## Troubleshooting
-
-- **`mysqlclient` fails to install:** install the build tools listed under
-  [Requirements](#requirements), or use SQLite for local work.
-- **`Access denied for user` or `Unknown database`:** check the `DB_*` values in
-  `.env` and make sure the database from step 4 exists.
-- **`DisallowedHost`:** with `DJANGO_DEBUG=0`, list your host names in
-  `DJANGO_ALLOWED_HOSTS`.
-- **`401` on every request:** the access token expired after 25 minutes; log in
-  again or use `/api/auth/refresh/`.
-- **`403` when creating or editing:** the account does not have the `ADMIN`
-  role.
