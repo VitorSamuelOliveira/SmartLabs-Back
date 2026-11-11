@@ -121,8 +121,10 @@ prefix is added for you.
 - Creating, updating and deleting requires the `ADMIN` role or a superuser.
 - DELETE on records with an `is_active` flag deactivates them instead of
   removing them. Catalogue entries still used by other records return `409`.
-- `/api/users/` accepts `multipart/form-data`, not JSON, because of the profile
-  photo upload.
+- Administrators can reactivate a user with `PATCH /api/users/<id>/` and
+  `is_active=true`.
+- `/api/users/` accepts JSON or form data. Use `multipart/form-data` when
+  uploading a profile photo.
 
 ### Endpoints
 

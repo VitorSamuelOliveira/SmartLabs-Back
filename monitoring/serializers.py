@@ -66,6 +66,7 @@ class UserSerializer(serializers.ModelSerializer):
             "last_name",
             "email",
             "role",
+            "is_active",
             "profile_photo",
             "password",
         ]
@@ -76,6 +77,7 @@ class UserSerializer(serializers.ModelSerializer):
             "last_name": {"help_text": "Last name."},
             "email": {"help_text": "The user's e-mail address."},
             "role": {"help_text": "`ADMIN` (administrator) or `USER`. Defaults to `USER`."},
+            "is_active": {"help_text": "Whether the account is active. Set to `true` to reactivate it."},
             "profile_photo": {
                 "help_text": "Profile picture, uploaded as a file (`multipart/form-data`). Optional."
             },

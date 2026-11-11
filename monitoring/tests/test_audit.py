@@ -36,6 +36,28 @@ class AuditTests(APITestCase):
             ).exists()
         )
 
+    def test_updating_inactive_user_to_active_is_recorded(self):
+        user = make_user("inactive-user")
+        user.is_active = False
+        user.save(update_fields=["is_active"])
+
+        response = self.client.patch(
+            f"/api/users/{user.pk}/",
+            {"is_active": True},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+        self.assertTrue(
+            AuditLog.objects.filter(
+                action=AuditLog.Action.ACTIVATE,
+                model_name="monitoring.User",
+                object_id=str(user.pk),
+            ).exists()
+        )
+
     def test_deleting_a_referenced_catalogue_entry_returns_conflict(self):
         sensor = make_sensor()
 

@@ -11,8 +11,9 @@ from rest_framework import generics, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
+from rest_framework.permissions import IsAdminUser
 
 from .audit import AuditedModelViewSetMixin
 from .models import (
@@ -138,6 +139,7 @@ class BaseModelViewSet(AuditedModelViewSetMixin, OrderingMixin, viewsets.ModelVi
         "last_name": "Silva",
         "email": "maria@example.com",
         "role": "USER",
+        "is_active": True,
         "password": "at-least-8-chars",
     },
     response_example={
@@ -147,14 +149,17 @@ class BaseModelViewSet(AuditedModelViewSetMixin, OrderingMixin, viewsets.ModelVi
         "last_name": "Silva",
         "email": "maria@example.com",
         "role": "USER",
+        "is_active": True,
         "profile_photo": "http://localhost:8000/media/users/photo.png",
     },
 )
+
 class UserViewSet(BaseModelViewSet):
     sortable_fields = USER_SORT_FIELDS
     queryset = User.objects.order_by("id")
     serializer_class = UserSerializer
-    parser_classes = [MultiPartParser, FormParser]
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
+    permission_classes = [IsAdminUser]  # Only admins can manage users
 
 
 @crud_docs(
@@ -567,7 +572,7 @@ class AuditLogPagination(PageNumberPagination):
 class AuditLogListView(OrderingMixin, generics.ListAPIView):
     sortable_fields = AUDIT_SORT_FIELDS
     serializer_class = AuditLogSerializer
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [IsAdminOrReadOnly]    
     pagination_class = AuditLogPagination
 
     def get_queryset(self):
