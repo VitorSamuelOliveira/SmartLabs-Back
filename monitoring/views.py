@@ -13,7 +13,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
+
 
 from .audit import AuditedModelViewSetMixin
 from .models import (
@@ -64,6 +65,8 @@ from .serializers import (
 
 # Fields accepted by `?ordering=` on each list endpoint
 # (public name -> ORM lookup).
+
+
 USER_SORT_FIELDS = {
     "id": "id",
     "username": "username",
@@ -120,7 +123,6 @@ class BaseModelViewSet(AuditedModelViewSetMixin, OrderingMixin, viewsets.ModelVi
 
     permission_classes = [IsAdminOrReadOnly]
 
-
 @crud_docs(
     tag="Users",
     serializer=UserSerializer,
@@ -153,13 +155,32 @@ class BaseModelViewSet(AuditedModelViewSetMixin, OrderingMixin, viewsets.ModelVi
         "profile_photo": "http://localhost:8000/media/users/photo.png",
     },
 )
-
 class UserViewSet(BaseModelViewSet):
     sortable_fields = USER_SORT_FIELDS
     queryset = User.objects.order_by("id")
     serializer_class = UserSerializer
     parser_classes = [JSONParser, MultiPartParser, FormParser]
-    permission_classes = [IsAdminUser]  # Only admins can manage users
+    permission_classes = [IsAdminOrReadOnly]
+
+    @extend_schema(
+        tags=["Users"],
+        summary="Get current user profile",
+        description="Returns the profile details of the currently authenticated user.",
+        responses={
+            200: UserSerializer,
+            401: UNAUTHORIZED,
+        },
+    )
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="me",
+        permission_classes=[IsAuthenticated],
+    )
+    def me(self, request):
+        serializer = self.get_serializer(request.user)
+        return Response(serializer.data)
+
 
 
 @crud_docs(
