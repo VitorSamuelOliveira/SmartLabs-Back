@@ -89,12 +89,8 @@ def _sensor_payload(row):
 
 
 def _reading_payload(row):
-    sensor = Sensor.objects.get(
-        microcontroller__mac_address__iexact=row["microcontroller_mac"],
-        kind=row["sensor_kind"],
-    )
     return {
-        "sensor": sensor.pk,
+        "sensor": int(row["sensor_id"]),
         "value": row["value"],
         "measured_at": row["measured_at"],
     }
@@ -115,7 +111,7 @@ def _sensor_exists(payload):
 def _reading_exists(payload):
     return Reading.objects.filter(
         sensor_id=payload["sensor"],
-        measured_at=parse_datetime(payload["measured_at"]),
+        measured_at=payload["measured_at"],
     ).exists()
 
 

@@ -1,0 +1,3 @@
+INSERT IGNORE INTO users (id, password, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, role, profile_photo) VALUES
+(1, 'pbkdf2_sha256$260000$adminmockhash$jL9O2...', TRUE, 'admin', 'Admin', 'System', 'admin@example.com', TRUE, TRUE, '2026-11-16 08:00:00', 'ADMIN', NULL),
+(2, 'pbkdf2_sha256$260000$usermockhash$XyZ12...', FALSE, 'operator', 'João', 'Operador', 'joao@example.com', FALSE, TRUE, '2026-11-16 08:05:00', 'USER', NULL);

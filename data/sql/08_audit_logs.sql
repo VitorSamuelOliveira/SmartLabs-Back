@@ -1,0 +1,6 @@
+INSERT IGNORE INTO audit_logs (id, user_id, action, model_name, object_id, object_repr, changes, timestamp, ip_address, request_method, request_path) VALUES
+(1, 1, 'CREATE', 'Location', '1', 'Fábrica Central', '{"name": "Fábrica Central", "is_active": true}', '2026-11-10 07:00:00', '192.168.0.10', 'POST', '/api/locations/'),
+(2, 1, 'CREATE', 'Location', '2', 'Armazém Norte', '{"name": "Armazém Norte", "is_active": true}', '2026-11-10 07:02:00', '192.168.0.10', 'POST', '/api/locations/'),
+(3, 1, 'CREATE', 'Location', '3', 'Prédio Administrativo', '{"name": "Prédio Administrativo", "is_active": true}', '2026-11-10 07:04:00', '192.168.0.10', 'POST', '/api/locations/'),
+(4, 1, 'CREATE', 'EquipmentModel', '1', 'ESP32-WROOM-32D', '{"name": "ESP32-WROOM-32D"}', '2026-11-10 07:10:00', '192.168.0.10', 'POST', '/api/equipment-models/'),
+(5, 1, 'CREATE', 'EquipmentModel', '2', 'Raspberry Pi Pico W', '{"name": "Raspberry Pi Pico W"}', '2026-11-10 07:12:00', '192.168.0.10', 'POST', '/api/equipment-models/');

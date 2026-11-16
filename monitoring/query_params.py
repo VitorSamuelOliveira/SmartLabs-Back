@@ -85,6 +85,9 @@ class DateRangeFilterMixin:
     """
     Adds `?date_from=` and `?date_to=` (inclusive, by calendar day) on the
     datetime column named by `date_field`.
+
+    Uses explicit datetime boundaries (start of day / end of day in UTC)
+    to avoid MySQL CONVERT_TZ which requires timezone tables.
     """
 
     date_field = None
@@ -94,8 +97,14 @@ class DateRangeFilterMixin:
         start, end = read_date_range(self.request.query_params)
 
         if start:
-            queryset = queryset.filter(**{f"{self.date_field}__date__gte": start})
+            # Start of day in UTC: YYYY-MM-DD 00:00:00
+            from datetime import datetime, timezone as dt_timezone
+            start_dt = datetime.combine(start, datetime.min.time(), tzinfo=dt_timezone.utc)
+            queryset = queryset.filter(**{f"{self.date_field}__gte": start_dt})
         if end:
-            queryset = queryset.filter(**{f"{self.date_field}__date__lte": end})
+            # End of day in UTC: YYYY-MM-DD 23:59:59.999999
+            from datetime import datetime, time, timezone as dt_timezone
+            end_dt = datetime.combine(end, time.max, tzinfo=dt_timezone.utc)
+            queryset = queryset.filter(**{f"{self.date_field}__lte": end_dt})
 
         return queryset

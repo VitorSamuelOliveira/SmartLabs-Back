@@ -1,6 +1,6 @@
 equipment_model_name,location_name,mac_address,latitude,longitude,notes,is_active
-ESP32-S3 DevKitC,Greenhouse 1,00:1B:44:11:3A:B1,-22.905260,-47.060630,Node 1 - Greenhouse 1,true
-STM32 Nucleo-F446RE,Warehouse A,00:1B:44:11:3A:B2,-22.904960,-47.060430,Node 2 - Warehouse A,true
-Arduino Nano 33 IoT,Meeting Room,00:1B:44:11:3A:B3,-22.904660,-47.060230,Node 3 - Meeting Room,true
-ESP32-S3 DevKitC,Industrial Kitchen,00:1B:44:11:3A:B4,-22.904360,-47.060030,Node 4 - Industrial Kitchen,true
-ESP32-S3 DevKitC,Reception,00:1B:44:11:3A:B5,-22.904060,-47.059830,Node 5 - Reception,true
+"ESP32-WROOM-32D","Fábrica Central","00:1A:2B:3C:4D:01",-22.905560,-47.060110,"Microcontrolador Central",True
+"ESP32-WROOM-32D","Fábrica Central","00:1A:2B:3C:4D:02",-22.906120,-47.061030,"Microcontrolador Norte",True
+"ESP32-WROOM-32D","Fábrica Central","00:1A:2B:3C:4D:03",-22.907340,-47.059210,"Microcontrolador Sul",True
+"ESP32-WROOM-32D","Fábrica Central","00:1A:2B:3C:4D:04",-22.908550,-47.058330,"Microcontrolador Leste",True
+"ESP32-WROOM-32D","Fábrica Central","00:1A:2B:3C:4D:05",-22.904220,-47.062440,"Microcontrolador Oeste",True

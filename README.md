@@ -1,92 +1,84 @@
-# Monitoring API
+# SmartLabs - API de Monitoramento IoT
 
-Django REST Framework API for managing locations, microcontrollers, sensors and
-sensor readings. It provides JWT authentication, role-based permissions, an
-audit trail of every change and interactive OpenAPI documentation.
+API Django REST Framework para gerenciar locais, microcontroladores, sensores e leituras. Inclui autenticação JWT, permissões por role, trilha de auditoria e documentação OpenAPI interativa.
 
-## Requirements
+## Requisitos
 
-- Python 3.10 or newer
-- MySQL 8 (or SQLite for a quick local run, see [Using SQLite](#using-sqlite))
-- On Linux, the build tools needed by `mysqlclient`:
-  `sudo apt install build-essential pkg-config default-libmysqlclient-dev`
+- Python 3.10+
+- MySQL 8 (ou SQLite para desenvolvimento rápido)
+- Linux: `build-essential pkg-config default-libmysqlclient-dev` para `mysqlclient`
 
-## Quick start
+## Início Rápido
 
 ```bash
-# 1. Create and activate a virtual environment
+# 1. Ambiente virtual
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 
-# 2. Install the dependencies
+# 2. Dependências
 pip install -r requirements.txt
 
-# 3. Configure the environment
+# 3. Configuração
 cp .env.example .env             # Windows: copy .env.example .env
-# edit .env and set the database credentials
+# Edite .env com credenciais do banco
 
-# 4. Create the database (MySQL)
-mysql -u root -p -e "CREATE DATABASE monitoring CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+# 4. Banco de dados (MySQL)
+mysql -u root -p -e "CREATE DATABASE smartlab CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
-# 5. Apply the migrations
+# 5. Migrações
 python manage.py migrate
 
-# 6. Create the demo users
-python manage.py create_demo_users
+# 6. Popular banco (escolha UMA opção)
+python populate.py
+# Opção 1: CSV (via serializers Django)
+# Opção 2: SQL (INSERTs diretos MySQL)
 
-# 7. (Optional) load the sample data
-python manage.py import_csv
-
-# 8. Start the server
+# 7. Iniciar servidor
 python manage.py runserver
 ```
 
-The API is now available at `http://localhost:8000/api/`.
+API disponível em `http://localhost:8000/api/`.
 
-| URL | What it is |
-|---|---|
-| `/api/docs/` | Swagger UI (interactive) |
+| URL | Descrição |
+|-----|-----------|
+| `/api/docs/` | Swagger UI |
 | `/api/redoc/` | ReDoc |
-| `/api/schema/` | Raw OpenAPI schema |
-| `/admin/` | Django admin (superusers only) |
+| `/api/schema/` | Schema OpenAPI |
+| `/admin/` | Django Admin (superusers) |
 
-## Configuration
+## Configuração (.env)
 
-Settings are read from environment variables, or from a `.env` file in the
-project root.
+| Variável | Padrão | Descrição |
+|----------|--------|-----------|
+| `DJANGO_SECRET_KEY` | dev key | **Obrigatório em produção** |
+| `DJANGO_DEBUG` | `1` | Use `0` em produção |
+| `DJANGO_ALLOWED_HOSTS` | vazio | Hosts permitidos (CSV) |
+| `DB_ENGINE` | `mysql` | `mysql` ou `sqlite3` |
+| `DB_NAME` | `smartlab` | Nome do banco |
+| `DB_USER` | `root` | Usuário do banco |
+| `DB_PASSWORD` | `root` | Senha do banco |
+| `DB_HOST` | `localhost` | Host do banco |
+| `DB_PORT` | `3306` | Porta do banco |
 
-| Variable | Default | Description |
-|---|---|---|
-| `DJANGO_SECRET_KEY` | insecure dev key | **Set a unique value outside local development.** |
-| `DJANGO_DEBUG` | `1` | Use `0` in production. |
-| `DJANGO_ALLOWED_HOSTS` | empty | Comma-separated host names, required when `DJANGO_DEBUG=0`. |
-| `DB_ENGINE` | `mysql` | `mysql` or `sqlite3`. |
-| `DB_NAME` | `monitoring` | Database name. |
-| `DB_USER` | `root` | Database user. |
-| `DB_PASSWORD` | `root` | Database password. |
-| `DB_HOST` | `127.0.0.1` | Database host. |
-| `DB_PORT` | `3306` | Database port. |
+### SQLite (sem MySQL)
 
-### Using SQLite
+Defina `DB_ENGINE=sqlite3` no `.env`. O banco `db.sqlite3` é criado na raiz.
 
-To run without a MySQL server, set `DB_ENGINE=sqlite3` in `.env` (or in the
-shell). The database is created as `db.sqlite3` in the project root, so step 4
-can be skipped.
+## Usuários Demo (sempre criados)
 
-## Demo users
+`python manage.py create_demo_users` cria/reseta:
 
-`python manage.py create_demo_users` creates or resets these accounts. They are
-meant for local development only.
+| Usuário | Senha | Role |
+|---------|-------|------|
+| `lin` | `123` | Admin (superuser) |
+| `senai.admin` | `senai123` | Admin (superuser) |
+| `senai` | `senai123` | User (read-only) |
 
-| Username | Password | Role |
-|---|---|---|
-| `lin` | `123` | Administrator (superuser) |
-| `senai.admin` | `senai123` | Administrator (superuser) |
-| `senai` | `senai123` | Regular user (read-only) |
+**O script `populate.py` SEMPRE executa este comando primeiro.**
 
-## Using the API
+## Uso da API
 
-### 1. Get a token
+### 1. Obter token
 
 ```bash
 curl -X POST http://localhost:8000/api/auth/login/ \
@@ -94,116 +86,90 @@ curl -X POST http://localhost:8000/api/auth/login/ \
   -d '{"username": "senai.admin", "password": "senai123"}'
 ```
 
-The response contains an `access` token (valid for 25 minutes) and a `refresh`
-token (valid for 12 hours). Renew the access token at `/api/auth/refresh/`.
+Retorna `access` (25 min) e `refresh` (12h). Renovar em `/api/auth/refresh/`.
 
-### 2. Call an endpoint
+### 2. Chamar endpoints
 
 ```bash
-TOKEN="<paste the access token>"
+TOKEN="<access_token>"
 
-# Read (any authenticated user)
+# Leitura (qualquer autenticado)
 curl http://localhost:8000/api/locations/ -H "Authorization: Bearer $TOKEN"
 
-# Write (administrators only)
+# Escrita (apenas ADMIN)
 curl -X POST http://localhost:8000/api/locations/ \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "Lab 1", "description": "Block A"}'
+  -d '{"name": "Lab 1", "description": "Bloco A"}'
 ```
 
-In Swagger UI, click **Authorize** and paste the `access` token; the `Bearer`
-prefix is added for you.
+No Swagger UI: clique **Authorize** e cole o `access` token.
 
-### Permissions
+### Permissões
 
-- Any authenticated user can read (GET).
-- Creating, updating and deleting requires the `ADMIN` role or a superuser.
-- DELETE on records with an `is_active` flag deactivates them instead of
-  removing them. Catalogue entries still used by other records return `409`.
-- Administrators can reactivate a user with `PATCH /api/users/<id>/` and
-  `is_active=true`.
-- `/api/users/` accepts JSON or form data. Use `multipart/form-data` when
-  uploading a profile photo.
+- **GET**: qualquer usuário autenticado
+- **POST/PATCH/DELETE**: requer role `ADMIN` ou superuser
+- **DELETE** em registros com `is_active`: desativa (soft delete)
+- Catálogos em uso retornam `409`
 
-### Endpoints
+## Endpoints
 
-| Resource | Route |
-|---|---|
-| Login / refresh / verify | `/api/auth/login/`, `/api/auth/refresh/`, `/api/auth/verify/` |
-| Users | `/api/users/` |
-| Locations | `/api/locations/` |
-| Equipment models | `/api/equipment-models/` |
-| Microcontrollers | `/api/microcontrollers/` |
-| Sensor models | `/api/sensor-models/` |
-| Sensors | `/api/sensors/` and `/api/sensors/<id>/summary/` |
-| Readings | `/api/readings/` |
-| Maintenance records | `/api/maintenance-records/` |
-| Audit log | `/api/audit-logs/` |
+| Recurso | Rota |
+|---------|------|
+| Auth (login/refresh/verify) | `/api/auth/` |
+| Usuários | `/api/users/` |
+| Locais | `/api/locations/` |
+| Modelos de equipamento | `/api/equipment-models/` |
+| Microcontroladores | `/api/microcontrollers/` |
+| Modelos de sensor | `/api/sensor-models/` |
+| Sensores | `/api/sensors/` |
+| Leituras | `/api/readings/` |
+| Manutenções | `/api/maintenance-records/` |
+| Auditoria | `/api/audit-logs/` |
 
-All list endpoints accept `?ordering=field,-other_field`. Microcontrollers and
-sensors also accept `?is_active=true|false`. Readings and maintenance records
-accept `sensor`, `location`, `date_from` and `date_to` (`YYYY-MM-DD`);
-maintenance records also accept `technician`. The full list of parameters is in
-Swagger UI.
+Filtros: `?ordering=campo,-outro`, `?is_active=true|false`, `?sensor=`, `?location=`, `?date_from=`, `?date_to=` (YYYY-MM-DD), `?technician=`.
 
-## Sample data
+## Dados de Exemplo
 
-There are two independent datasets. Use **one** of them on a fresh database,
-not both.
+Duas opções independentes (use **uma** em banco limpo):
 
-### CSV (`data/csv/`)
+### CSV (`data/csv/`) - via `python manage.py import_csv`
+- 3 users, 6 locations, 3 equipment_models, 6 sensor_models, 5 microcontrollers, 20 sensors, 100 readings
+- Validação via serializers, idempotente, transação atômica
+- Senha dos users: `senha12345`
 
-Small dataset: 3 users, 6 locations, 5 microcontrollers and 20 sensors. Rows are
-validated by the API serializers, and rows that already exist are skipped, so
-the command is safe to repeat.
+### SQL (`data/sql/`) - via `python populate.py` (opção 2)
+- 8 arquivos INSERT ordenados por FK (01_users → 08_audit_logs)
+- MySQL: booleanos TRUE/FALSE, datas 'YYYY-MM-DD HH:MM:SS', UTF-8
+
+## Testes
 
 ```bash
-python manage.py import_csv
-python manage.py import_csv --directory path/to/csv
+# SQLite (rápido)
+DB_ENGINE=sqlite3 python manage.py test
+
+# MySQL
+python manage.py test
 ```
 
-The import runs in a single transaction and is rolled back if any row is
-invalid. `readings.csv` is optional. All users in `users.csv` have the password
-`senha12345`.
+Usuário do banco precisa permissão para criar `test_smartlab`.
 
-### SQL (`data/sql/`)
-
-Larger dataset: 5 users, 8 locations, 12 microcontrollers, 31 sensors and 1,248
-readings. Run it on an empty, already-migrated MySQL database, in this order:
-
-```bash
-mysql -u root -p monitoring < data/sql/01_registry.sql
-mysql -u root -p monitoring < data/sql/02_readings.sql
-```
-
-All users in the script have the password `senha12345`.
-
-## Tests
-
-```bash
-DB_ENGINE=sqlite3 python manage.py test        # Windows (PowerShell): $env:DB_ENGINE="sqlite3"; python manage.py test
-```
-
-With MySQL, plain `python manage.py test` works too; the database user needs
-permission to create a `test_monitoring` database.
-
-## Project layout
+## Estrutura
 
 ```
-config/                 Django settings and root URLs
+config/                 Django settings e URLs
 monitoring/
-  models.py             Database models
-  serializers.py        Validation and representation
-  views.py              Viewsets and endpoints
-  permissions.py        Role-based access rules
-  audit.py              Audit trail recorder and viewset mixin
-  query_params.py       Query-string filters
-  ordering.py           ?ordering= support
-  openapi.py            Swagger documentation helpers
+  models.py             Models
+  serializers.py        Validação
+  views.py              Viewsets
+  permissions.py        Regras de acesso
+  audit.py              Auditoria
+  query_params.py       Filtros query string
+  ordering.py           ?ordering=
+  openapi.py            Swagger
   management/commands/  create_demo_users, import_csv
-  tests/                Test suite
-data/csv/               Sample data (loaded by import_csv)
-data/sql/               Sample data (MySQL scripts)
-media/users/            Uploaded profile photos
+  tests/                Testes
+data/csv/               Seeds CSV
+data/sql/               Seeds SQL
+media/users/            Fotos de perfil
 ```
